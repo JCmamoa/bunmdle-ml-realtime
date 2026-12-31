@@ -4,6 +4,45 @@ A portfolio-ready demonstration of an end-to-end ML workflow: an R pipeline prep
 
 > **Scope:** This repository is a local development and demonstration bundle, not a production service. It uses the UCI Adult dataset and a Random Forest model. Do not use the sample model or data to make decisions about real people.
 
+## Problem addressed and solution
+
+### Problem
+
+An ML workflow can successfully extract data, train a model, and produce scores while still leaving operational gaps: outputs are scattered across pipeline artifacts, downstream consumers lack a consistent event contract, and reporting systems do not have a dependable path to receive auditable scores and model metrics.
+
+### Solution
+
+This project connects the R pipeline to analytics through a validated, asynchronous event flow. The gateway authenticates and queues events, the projector stores the event history in MongoDB and analytical score/metric rows in PostgreSQL, and Power BI reads the serving tables and recent-score view.
+
+<!-- mermaid-checked: no \n, no em-dash/en-dash, no {} in labels, subgraphs are id["label"], arrows are -->|"label"|, all subgraphs closed by end, ids unique -->
+```mermaid
+flowchart LR
+    subgraph Problem["Problem"]
+        pArtifacts["Pipeline outputs are local artifacts"]
+        pContract["No shared event contract"]
+        pReporting["Scores and metrics lack a reliable BI path"]
+        pArtifacts --> pContract --> pReporting
+    end
+    subgraph Solution["Project Solution"]
+        sPipeline["R pipeline emits versioned events"]
+        sGateway["FastAPI validates and authenticates"]
+        sStream[("Redis buffers events")]
+        sProjector["Async projector"]
+        sMongo[("MongoDB event history")]
+        sPostgres[("PostgreSQL serving tables")]
+        sPowerBI["Power BI dashboards"]
+        sPipeline --> sGateway
+        sGateway --> sStream
+        sStream --> sProjector
+        sProjector --> sMongo
+        sProjector --> sPostgres
+        sPostgres --> sPowerBI
+    end
+    pReporting -->|"addressed by"| sPipeline
+```
+
+**Outcome:** a demonstrable path from model execution to BI-ready data, with event history for audit/replay and version metadata for traceability. The project demonstrates the integration pattern; it does not claim production availability or a real-time service-level guarantee.
+
 ## Project at a glance
 
 <!-- mermaid-checked: no \n, no em-dash/en-dash, no {} in labels, subgraphs are id["label"], arrows are -->|"label"|, all subgraphs closed by end, ids unique -->
