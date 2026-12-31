@@ -57,7 +57,7 @@ flowchart LR
     Postgres -->|"Power BI connector"| BI["Power BI reports"]
 ```
 
-The more detailed application and component diagrams, with the technology inventory, are in [architecture-diagram.md](.github/modernize/assessment/engines/facts/architecture-diagram.md).
+See [docs/architecture.md](docs/architecture.md) for the application architecture and event sequence.
 
 ### End-to-end flow
 
@@ -140,10 +140,20 @@ The extraction step needs internet access on its first run. The pipeline writes 
 With the virtual environment installed:
 
 ```bash
-.venv/bin/python -m unittest discover -s tests -v
+make test
 ```
 
 The tests cover event timestamp validation, schema-name validation, stream group handling, and acknowledgement behavior.
+
+## Compile and check source manually
+
+From the project directory, run:
+
+```bash
+make compile
+```
+
+This compiles the Python modules and checks the R scripts' syntax. It does not start services, access the database, or run the ML pipeline.
 
 ## Send an event directly
 
@@ -270,6 +280,7 @@ The relational DDL currently supports `SQL_SCHEMA=serving` only.
 | `services/projector/` | Redis consumer and MongoDB/PostgreSQL projection worker |
 | `config/schema_events.json` | JSON Schema for pipeline events |
 | `services/projector/ddl_relational.sql` | PostgreSQL serving schema and recent-score view |
+| `docs/` | Architecture and event-flow documentation |
 | `powerbi/` | Power BI data dictionary |
 | `tests/` | Contract and stream acknowledgement tests |
 | `data/` | Generated raw, processed, and serving artifacts |

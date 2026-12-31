@@ -16,7 +16,7 @@ endif
 
 .PHONY: help env infra down db-init venv r-deps install-gateway install-projector \
         install-all gateway projector services r-extract r-clean r-train r-score \
-        r-pipeline smoke
+        r-pipeline smoke test compile
 
 help:
 	@echo "Targets:"
@@ -31,6 +31,8 @@ help:
 	@echo "  make services         Run gateway and projector; Ctrl+C stops both"
 	@echo "  make r-pipeline       Run extraction, cleaning, training, and scoring"
 	@echo "  make smoke            POST a sample event; requires EVENT_API_KEY"
+	@echo "  make test             Run the Python contract tests"
+	@echo "  make compile          Compile Python and check R script syntax"
 
 env:
 	if [[ ! -f "$(ENV_FILE)" ]]; then
@@ -122,3 +124,13 @@ smoke:
 		-d "$$payload")
 	echo "HTTP $$code"
 	test "$$code" -eq 202
+
+test:
+	"$(PYTHON)" -m unittest discover -s tests -v
+
+compile:
+	@echo "Compiling Python source..."
+	"$(PYTHON)" -m compileall -q services tests
+	@echo "Checking R script syntax..."
+	"$(RSCRIPT)" --vanilla -e 'files <- list.files("scripts_r", pattern="\\.R$$", full.names=TRUE); for (f in files) { parse(file=f); cat("PASS:", f, "\n") }'
+	@echo "Compilation and syntax checks passed."
