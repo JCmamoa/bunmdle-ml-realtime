@@ -1,0 +1,49 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Gateway (FastAPI)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "uvicorn",
+      "args": [
+        "main:app",
+        "--app-dir",
+        "services/gateway",
+        "--host",
+        "0.0.0.0",
+        "--port",
+        "8001",
+        "--reload"
+      ],
+      "cwd": "${workspaceFolder}",
+      "envFile": "${workspaceFolder}/.env",
+      "env": {
+        "PYTHONPATH": "${workspaceFolder}/services/gateway"
+      },
+      "justMyCode": true
+    },
+    {
+      "name": "Projector (Worker)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/services/projector/main.py",
+      "cwd": "${workspaceFolder}",
+      "envFile": "${workspaceFolder}/.env",
+      "env": {
+        "PYTHONPATH": "${workspaceFolder}/services/projector"
+      },
+      "justMyCode": true
+    }
+  ],
+  "compounds": [
+    {
+      "name": "Services (Gateway + Projector)",
+      "configurations": [
+        "Gateway (FastAPI)",
+        "Projector (Worker)"
+      ],
+      "stopAll": true
+    }
+  ]
+}
