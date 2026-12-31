@@ -1,4 +1,6 @@
-# Real-Time Machine Learning Pipeline for Power BI
+# MLRealTime
+
+Real-time machine-learning pipeline for Power BI.
 
 A portfolio-ready demonstration of an end-to-end ML workflow: an R pipeline prepares data, trains a model, and emits events; a FastAPI gateway queues them in Redis; an asynchronous projector stores the event history in MongoDB and analytical outputs in PostgreSQL for Power BI.
 
